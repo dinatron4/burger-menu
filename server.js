@@ -100,7 +100,7 @@ app.patch('/api/status', (_req, res) => {
 app.post('/api/orders', (req, res) => {
   if (!ordersOpen) return res.status(403).json({ error: 'Orders are currently closed' });
 
-  const { name, avatar, burgerId } = req.body;
+  const { name, avatar, burgerId, ingredients, removedIngredients } = req.body;
   if (!name || !avatar || !burgerId) {
     return res.status(400).json({ error: 'name, avatar and burgerId are required' });
   }
@@ -116,6 +116,8 @@ app.post('/api/orders', (req, res) => {
     name: name.trim(),
     avatar,
     burger: { id: burger.id, name: burger.name, color: burger.color, emoji: burger.emoji },
+    ingredients: ingredients || burger.ingredients,
+    removedIngredients: removedIngredients || [],
     createdAt: new Date().toISOString(),
     done: false,
   };

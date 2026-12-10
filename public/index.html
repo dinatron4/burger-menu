@@ -94,6 +94,27 @@
       letter-spacing: .06em; color: var(--muted); margin: 1.3rem 0 .5rem;
     }
 
+    /* ── Ingredient row with counter ── */
+    .ingredient-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .65rem 0; border-bottom: 1px solid var(--border);
+    }
+    .ingredient-row:last-child { border-bottom: none; }
+    .ingredient-name { font-size: .95rem; color: var(--text); flex: 1; transition: color .2s; }
+    .ingredient-name.removed { text-decoration: line-through; color: var(--muted); }
+
+    .ing-counter { display: flex; align-items: center; gap: .5rem; }
+    .counter-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--brand); background: transparent;
+      color: var(--brand); font-size: 1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; line-height: 1; transition: all .15s;
+      flex-shrink: 0;
+    }
+    .counter-btn:disabled { border-color: var(--border); color: var(--border); cursor: default; }
+    .counter-val { width: 18px; text-align: center; font-weight: 700; font-size: .95rem; }
+
     .detail-footer {
       flex-shrink: 0;
       padding: .9rem 1.5rem calc(.9rem + env(safe-area-inset-bottom, 0px));
@@ -210,7 +231,7 @@
   <div class="detail-body">
     <h2 id="detail-name"></h2>
     <p class="detail-tagline" id="detail-tagline"></p>
-    <p class="detail-section-label">What's inside</p>
+    <p class="detail-section-label">Customise your burger</p>
     <div class="ingredient-list" id="detail-ingredients"></div>
   </div>
 

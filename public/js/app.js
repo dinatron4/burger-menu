@@ -9,6 +9,7 @@ const state = {
   currentOrder: null,
   ordersOpen: true,
   allOrders: [],
+  ingredientSelections: {}, // ingredient → 0 or 1
 };
 
 // ── Session persistence ───────────────────────────────────────────────────────
@@ -132,9 +133,7 @@ function buildBurgerGrid(burgers) {
     const card = document.createElement('div');
     card.className = 'burger-card card';
     card.innerHTML = `
-      <div class="burger-card-img">
-        <img src="${burger.image}" alt="${burger.name}">
-      </div>
+      <img class="burger-card-img" src="${burger.image}" alt="${burger.name}">
       <div class="burger-card-body">
         <div class="burger-card-name">${burger.name}</div>
         <div class="burger-card-tagline">${burger.tagline}</div>
@@ -144,8 +143,60 @@ function buildBurgerGrid(burgers) {
   });
 }
 
+function buildIngredientList(burger) {
+  const list = document.getElementById('detail-ingredients');
+  list.innerHTML = '';
+
+  burger.ingredients.forEach(ing => {
+    const qty = state.ingredientSelections[ing] ?? 1;
+
+    const row = document.createElement('div');
+    row.className = 'ingredient-row';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = `ingredient-name${qty === 0 ? ' removed' : ''}`;
+    nameEl.textContent = ing;
+
+    const counter = document.createElement('div');
+    counter.className = 'ing-counter';
+
+    const minusBtn = document.createElement('button');
+    minusBtn.className = 'counter-btn';
+    minusBtn.textContent = '−';
+    minusBtn.disabled = qty === 0;
+
+    const valEl = document.createElement('span');
+    valEl.className = 'counter-val';
+    valEl.textContent = qty;
+
+    const plusBtn = document.createElement('button');
+    plusBtn.className = 'counter-btn';
+    plusBtn.textContent = '+';
+    plusBtn.disabled = qty === 1;
+
+    function setQty(newQty) {
+      state.ingredientSelections[ing] = newQty;
+      valEl.textContent = newQty;
+      nameEl.className = `ingredient-name${newQty === 0 ? ' removed' : ''}`;
+      minusBtn.disabled = newQty === 0;
+      plusBtn.disabled = newQty === 1;
+    }
+
+    minusBtn.addEventListener('click', () => setQty(Math.max(0, (state.ingredientSelections[ing] ?? 1) - 1)));
+    plusBtn.addEventListener('click', () => setQty(Math.min(1, (state.ingredientSelections[ing] ?? 1) + 1)));
+
+    counter.append(minusBtn, valEl, plusBtn);
+    row.append(nameEl, counter);
+    list.appendChild(row);
+  });
+}
+
 function openDetail(burger) {
   state.selectedBurger = burger;
+
+  // Reset all ingredients to 1 (included) for a fresh view
+  state.ingredientSelections = {};
+  burger.ingredients.forEach(ing => { state.ingredientSelections[ing] = 1; });
 
   document.getElementById('detail-img').src = burger.image;
   document.getElementById('detail-img').alt = burger.name;
@@ -153,14 +204,7 @@ function openDetail(burger) {
   document.getElementById('detail-name').textContent = burger.name;
   document.getElementById('detail-tagline').textContent = burger.tagline;
 
-  const list = document.getElementById('detail-ingredients');
-  list.innerHTML = '';
-  burger.ingredients.forEach(ing => {
-    const span = document.createElement('span');
-    span.className = 'badge';
-    span.textContent = ing;
-    list.appendChild(span);
-  });
+  buildIngredientList(burger);
 
   const orderBtn = document.getElementById('btn-order-this');
   if (state.orderId) {
@@ -188,10 +232,18 @@ function validateStart() {
 
 // ── API ───────────────────────────────────────────────────────────────────────
 async function placeOrder(burgerId) {
+  const selected = Object.entries(state.ingredientSelections)
+    .filter(([, q]) => q === 1).map(([ing]) => ing);
+  const removed = Object.entries(state.ingredientSelections)
+    .filter(([, q]) => q === 0).map(([ing]) => ing);
+
   const res = await fetch('/api/orders', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: state.name, avatar: state.avatar, burgerId }),
+    body: JSON.stringify({
+      name: state.name, avatar: state.avatar, burgerId,
+      ingredients: selected, removedIngredients: removed,
+    }),
   });
   if (res.status === 403) { alert('Orders are currently closed.'); return null; }
   if (res.status === 409) { alert('You already placed an order!'); return null; }

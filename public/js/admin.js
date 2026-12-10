@@ -118,6 +118,10 @@ function createOrderCard(order) {
         <span class="order-burger-dot" style="background:${order.burger.color}"></span>
         ${order.burger.emoji} ${escHtml(order.burger.name)}
       </div>
+      ${order.removedIngredients?.length
+        ? `<div class="order-removed">❌ No: ${order.removedIngredients.map(escHtml).join(', ')}</div>`
+        : ''
+      }
       <div class="order-actions">
         <button class="btn ${order.done ? 'btn-outline' : 'btn-success'} btn-done" data-id="${order.id}">
           ${order.done ? '↩ Undo' : '✓ Done'}
