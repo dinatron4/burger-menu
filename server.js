@@ -112,7 +112,7 @@ app.post('/api/orders', (req, res) => {
   const burger = BURGERS.find(b => b.id === Number(burgerId));
   if (!burger) return res.status(400).json({ error: 'Invalid burger' });
 
-  const duplicate = orders.find(o => o.name.trim().toLowerCase() === name.trim().toLowerCase());
+  const duplicate = orders.find(o => !o.done && o.name.trim().toLowerCase() === name.trim().toLowerCase());
   if (duplicate) return res.status(409).json({ error: 'You already placed an order' });
 
   const order = {
