@@ -31,9 +31,6 @@
 
     /* ── Menu screen ── */
     #screen-menu { background: var(--bg); }
-    .menu-title { padding: .5rem 1rem 0; }
-    .menu-title h2 { font-size: 1.3rem; }
-    .menu-title p  { color: var(--muted); font-size: .88rem; margin-top: .2rem; }
     .closed-banner {
       background: #E74C3C; color: #fff;
       text-align: center; padding: .6rem 1rem;
@@ -50,17 +47,59 @@
       font-size: .88rem; padding: 0;
     }
 
-    /* ── Detail sheet ── */
-    .detail-hero {
-      margin: -1.5rem -1.5rem 1.2rem;
-      border-radius: var(--radius) var(--radius) 0 0;
-      overflow: hidden; height: 230px;
+    /* ── Detail screen (full page, slides in from right) ── */
+    #screen-detail { background: var(--surface); overflow: hidden; }
+    #screen-detail.active {
+      animation: slide-in-right .25s cubic-bezier(.25,.46,.45,.94) both;
     }
-    .detail-hero img {
+    @keyframes slide-in-right {
+      from { transform: translateX(100%); }
+      to   { transform: translateX(0); }
+    }
+
+    .detail-img-wrap {
+      position: relative; flex-shrink: 0;
+      height: 42dvh; min-height: 220px; max-height: 320px;
+      overflow: hidden;
+    }
+    .detail-img-wrap img {
       width: 100%; height: 100%; object-fit: cover; display: block;
     }
-    .detail-name { font-size: 1.5rem; font-weight: 800; }
-    .detail-tagline { color: var(--muted); margin-top: .2rem; }
+    .detail-top-bar {
+      position: absolute; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.2rem;
+      background: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, transparent 100%);
+    }
+    .detail-back-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(255,255,255,.92); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+      flex-shrink: 0;
+    }
+    .detail-top-title {
+      color: #fff; font-weight: 700; font-size: 1rem;
+      text-shadow: 0 1px 4px rgba(0,0,0,.5);
+    }
+
+    .detail-body {
+      flex: 1; overflow-y: auto;
+      padding: 1.4rem 1.5rem 1rem;
+    }
+    .detail-body h2 { font-size: 1.75rem; font-weight: 900; }
+    .detail-body .detail-tagline { color: var(--muted); margin-top: .3rem; font-size: .95rem; }
+    .detail-section-label {
+      font-size: .78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--muted); margin: 1.3rem 0 .5rem;
+    }
+
+    .detail-footer {
+      flex-shrink: 0;
+      padding: .9rem 1.5rem calc(.9rem + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
 
     /* ── Confirm screen ── */
     #screen-confirm { background: var(--bg); justify-content: space-between; }
@@ -157,7 +196,30 @@
   </div>
 </section>
 
-<!-- SCREEN 4 — Order Confirmed -->
+<!-- SCREEN 4 — Burger Detail (full page) -->
+<section id="screen-detail" class="screen">
+  <div class="detail-img-wrap">
+    <img id="detail-img" src="" alt="">
+    <div class="detail-top-bar">
+      <button class="detail-back-btn" id="btn-detail-back">←</button>
+      <span class="detail-top-title" id="detail-top-title"></span>
+      <span style="width:38px"></span>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <h2 id="detail-name"></h2>
+    <p class="detail-tagline" id="detail-tagline"></p>
+    <p class="detail-section-label">What's inside</p>
+    <div class="ingredient-list" id="detail-ingredients"></div>
+  </div>
+
+  <div class="detail-footer">
+    <button id="btn-order-this" class="btn btn-primary btn-full">Order this!</button>
+  </div>
+</section>
+
+<!-- SCREEN 5 — Order Confirmed -->
 <section id="screen-confirm" class="screen">
   <div class="confirm-hero">
     <span class="confirm-emoji pop-in">✅</span>
@@ -182,7 +244,7 @@
   </div>
 </section>
 
-<!-- SCREEN 5 — Burger Ready -->
+<!-- SCREEN 6 — Burger Ready -->
 <section id="screen-ready" class="screen">
   <span class="ready-icon">🍔</span>
   <h2>Your burger is ready!</h2>
@@ -192,20 +254,6 @@
     Order another burger →
   </button>
 </section>
-
-<!-- DETAIL SHEET (overlay) -->
-<div class="overlay" id="detail-overlay">
-  <div class="sheet">
-    <div id="detail-hero" class="detail-hero"></div>
-    <div id="detail-name" class="detail-name"></div>
-    <div id="detail-tagline" class="detail-tagline"></div>
-    <div class="ingredient-list" id="detail-ingredients"></div>
-    <div style="display:flex; gap:.7rem; margin-top:1.5rem">
-      <button class="btn btn-ghost" id="btn-detail-back" style="flex:1">← Back</button>
-      <button class="btn btn-primary" id="btn-order-this" style="flex:2">Order this!</button>
-    </div>
-  </div>
-</div>
 
 <script src="/js/app.js"></script>
 </body>

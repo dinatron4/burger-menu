@@ -146,9 +146,10 @@ function buildBurgerGrid(burgers) {
 
 function openDetail(burger) {
   state.selectedBurger = burger;
-  document.getElementById('detail-hero').innerHTML =
-    `<img src="${burger.image}" alt="${burger.name}" style="width:100%;height:100%;object-fit:cover;">`;
-  document.getElementById('detail-hero').style.cssText = '';
+
+  document.getElementById('detail-img').src = burger.image;
+  document.getElementById('detail-img').alt = burger.name;
+  document.getElementById('detail-top-title').textContent = burger.name;
   document.getElementById('detail-name').textContent = burger.name;
   document.getElementById('detail-tagline').textContent = burger.tagline;
 
@@ -172,11 +173,12 @@ function openDetail(burger) {
     orderBtn.disabled = false;
     orderBtn.textContent = 'Order this!';
   }
-  document.getElementById('detail-overlay').classList.add('open');
+
+  showScreen('screen-detail');
 }
 
 function closeDetail() {
-  document.getElementById('detail-overlay').classList.remove('open');
+  showScreen('screen-menu');
 }
 
 function validateStart() {
@@ -283,9 +285,6 @@ document.getElementById('btn-start').addEventListener('click', async () => {
 });
 
 document.getElementById('btn-detail-back').addEventListener('click', closeDetail);
-document.getElementById('detail-overlay').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeDetail();
-});
 
 document.getElementById('btn-order-this').addEventListener('click', async () => {
   const burger = state.selectedBurger;
