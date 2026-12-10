@@ -39,6 +39,16 @@
       text-align: center; padding: .6rem 1rem;
       font-weight: 700; font-size: .9rem;
     }
+    .pending-banner {
+      background: #FFF3E0; color: #E65100;
+      padding: .6rem 1rem; font-size: .88rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: .4rem;
+    }
+    .pending-banner button {
+      background: none; border: none; color: #E65100;
+      font-weight: 800; cursor: pointer; text-decoration: underline;
+      font-size: .88rem; padding: 0;
+    }
 
     /* ── Detail sheet ── */
     .detail-hero {
@@ -124,6 +134,10 @@
   <div id="closed-banner" class="closed-banner" style="display:none">
     🔒 Orders are now closed — no new orders accepted
   </div>
+  <div id="pending-banner" class="pending-banner" style="display:none">
+    🍔 Order <span id="pending-order-num"></span> is in the queue —
+    <button id="btn-view-order">View my order →</button>
+  </div>
   <div class="topbar">
     <span class="topbar-avatar" id="topbar-avatar"></span>
     <div>
@@ -157,6 +171,7 @@
   </div>
 
   <div class="confirm-actions">
+    <button id="btn-browse-menu" class="btn btn-ghost btn-full">Browse menu while you wait</button>
     <p style="text-align:center; color:var(--muted); font-size:.9rem">
       Changed your mind? You can cancel below.
     </p>

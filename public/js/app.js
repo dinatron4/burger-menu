@@ -6,6 +6,7 @@ const state = {
   burgers: [],
   selectedBurger: null,
   orderId: null,
+  currentOrder: null,
   ordersOpen: true,
   allOrders: [],
 };
@@ -23,6 +24,7 @@ function saveSession() {
 
 function clearOrder() {
   state.orderId = null;
+  state.currentOrder = null;
   state.selectedBurger = null;
   localStorage.removeItem('burger_orderId');
 }
@@ -51,6 +53,7 @@ function updateQueueDisplay() {
 }
 
 function showConfirmScreen(order) {
+  state.currentOrder = order;
   const pill = document.getElementById('confirm-pill');
   pill.textContent = `${order.burger.emoji}  ${order.burger.name}`;
   pill.style.background = order.burger.color;
@@ -72,14 +75,31 @@ function applyOrdersStatus(open) {
   if (banner) banner.style.display = open ? 'none' : 'block';
   const orderBtn = document.getElementById('btn-order-this');
   if (orderBtn) {
-    orderBtn.disabled = !open;
-    orderBtn.textContent = open ? 'Order this!' : 'Orders are closed';
+    if (state.orderId) {
+      orderBtn.disabled = true;
+      orderBtn.textContent = 'You have an active order';
+    } else {
+      orderBtn.disabled = !open;
+      orderBtn.textContent = open ? 'Order this!' : 'Orders are closed';
+    }
   }
 }
 
 function goToMenu() {
   document.getElementById('topbar-avatar').textContent = state.avatar;
   document.getElementById('topbar-name').textContent = state.name;
+
+  // Show/hide the pending order banner
+  const pendingBanner = document.getElementById('pending-banner');
+  if (pendingBanner) {
+    if (state.orderId) {
+      document.getElementById('pending-order-num').textContent = `#${state.orderId}`;
+      pendingBanner.style.display = 'flex';
+    } else {
+      pendingBanner.style.display = 'none';
+    }
+  }
+
   if (!state.ordersOpen) {
     showScreen('screen-closed');
   } else {
@@ -141,8 +161,17 @@ function openDetail(burger) {
     list.appendChild(span);
   });
 
-  document.getElementById('btn-order-this').disabled = !state.ordersOpen;
-  document.getElementById('btn-order-this').textContent = state.ordersOpen ? 'Order this!' : 'Orders are closed';
+  const orderBtn = document.getElementById('btn-order-this');
+  if (state.orderId) {
+    orderBtn.disabled = true;
+    orderBtn.textContent = 'You have an active order';
+  } else if (!state.ordersOpen) {
+    orderBtn.disabled = true;
+    orderBtn.textContent = 'Orders are closed';
+  } else {
+    orderBtn.disabled = false;
+    orderBtn.textContent = 'Order this!';
+  }
   document.getElementById('detail-overlay').classList.add('open');
 }
 
@@ -271,6 +300,14 @@ document.getElementById('btn-order-this').addEventListener('click', async () => 
   saveSession();
   closeDetail();
   showConfirmScreen(order);
+});
+
+document.getElementById('btn-browse-menu').addEventListener('click', () => {
+  goToMenu();
+});
+
+document.getElementById('btn-view-order').addEventListener('click', () => {
+  if (state.currentOrder) showConfirmScreen(state.currentOrder);
 });
 
 document.getElementById('btn-cancel-order').addEventListener('click', async () => {
