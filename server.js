@@ -54,6 +54,7 @@ const BURGERS = [
 let orders = [];
 let sseClients = [];
 let nextId = 1;
+let ordersOpen = true;
 
 function broadcast(event) {
   const payload = `data: ${JSON.stringify(event)}\n\n`;
@@ -65,19 +66,26 @@ app.get('/admin', (_req, res) =>
   res.sendFile(path.join(__dirname, 'public', 'admin.html'))
 );
 
+// Config — event name and ordering status
+app.get('/api/config', (_req, res) => {
+  res.json({
+    eventName: process.env.EVENT_NAME || 'Burger Menu',
+    ordersOpen,
+  });
+});
+
 app.get('/api/burgers', (_req, res) => res.json(BURGERS));
 
 app.get('/api/orders', (_req, res) => res.json(orders));
 
-// Server-Sent Events stream for admin dashboard
+// Server-Sent Events stream
 app.get('/api/orders/stream', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders();
 
-  // Send current state immediately on connect
-  res.write(`data: ${JSON.stringify({ type: 'init', orders, burgers: BURGERS })}\n\n`);
+  res.write(`data: ${JSON.stringify({ type: 'init', orders, burgers: BURGERS, ordersOpen })}\n\n`);
 
   sseClients.push(res);
   req.on('close', () => {
@@ -85,10 +93,18 @@ app.get('/api/orders/stream', (req, res) => {
   });
 });
 
+// Toggle orders open / closed — called by admin
+app.patch('/api/status', (_req, res) => {
+  ordersOpen = !ordersOpen;
+  broadcast({ type: 'status', ordersOpen });
+  res.json({ ordersOpen });
+});
+
 // Place an order
 app.post('/api/orders', (req, res) => {
-  const { name, avatar, burgerId } = req.body;
+  if (!ordersOpen) return res.status(403).json({ error: 'Orders are currently closed' });
 
+  const { name, avatar, burgerId } = req.body;
   if (!name || !avatar || !burgerId) {
     return res.status(400).json({ error: 'name, avatar and burgerId are required' });
   }
@@ -113,7 +129,7 @@ app.post('/api/orders', (req, res) => {
   res.status(201).json(order);
 });
 
-// Delete (cancel) an order — called by participant
+// Delete (cancel) an order — called by participant or admin
 app.delete('/api/orders/:id', (req, res) => {
   const id = Number(req.params.id);
   const idx = orders.findIndex(o => o.id === id);

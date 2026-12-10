@@ -26,6 +26,16 @@
       50%       { opacity: .5; transform: scale(.85); }
     }
 
+    .header-actions { display: flex; align-items: center; gap: .75rem; }
+
+    #btn-toggle-orders {
+      padding: .45rem 1rem; border-radius: 50px;
+      font-size: .82rem; font-weight: 700; border: none; cursor: pointer;
+      transition: background .2s;
+    }
+    #btn-toggle-orders.open  { background: #E74C3C; color: #fff; }
+    #btn-toggle-orders.closed { background: #27AE60; color: #fff; }
+
     .summary-row {
       background: #fff; padding: .75rem 1rem;
       display: flex; gap: .5rem; overflow-x: auto;
@@ -37,9 +47,7 @@
       font-size: .82rem; font-weight: 700; color: #fff;
       white-space: nowrap; flex-shrink: 0;
     }
-    .summary-total {
-      background: #1A1A2E !important;
-    }
+    .summary-total { background: #1A1A2E !important; }
 
     .orders-grid {
       display: grid; padding: 1rem; gap: .9rem;
@@ -52,15 +60,13 @@
       transition: opacity .4s, transform .4s;
     }
     .order-card.done { opacity: .45; }
-    .order-card.removing {
-      opacity: 0; transform: scale(.9);
-      pointer-events: none;
-    }
+    .order-card.removing { opacity: 0; transform: scale(.9); pointer-events: none; }
     .order-accent { height: 6px; }
     .order-body { padding: 1rem; }
     .order-top { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; }
     .order-avatar { font-size: 2.2rem; }
-    .order-meta-name { font-weight: 700; font-size: 1rem; }
+    .order-num { font-size: .7rem; font-weight: 800; color: var(--muted); background: #F3F4F6; padding: .15rem .5rem; border-radius: 50px; }
+    .order-meta-name { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: .4rem; }
     .order-meta-time { font-size: .75rem; color: #9CA3AF; }
     .order-burger-label {
       display: flex; align-items: center; gap: .4rem;
@@ -68,29 +74,35 @@
     }
     .order-burger-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .order-actions { display: flex; gap: .5rem; margin-top: .9rem; }
-    .order-actions .btn {
-      padding: .5rem .9rem; font-size: .82rem; border-radius: 8px; flex: 1;
-    }
+    .order-actions .btn { padding: .5rem .9rem; font-size: .82rem; border-radius: 8px; flex: 1; }
 
-    .empty-state {
-      text-align: center; padding: 5rem 2rem; color: #9CA3AF;
-    }
+    .empty-state { text-align: center; padding: 5rem 2rem; color: #9CA3AF; }
     .empty-state .empty-icon { font-size: 4rem; display: block; margin-bottom: 1rem; }
 
-    #order-count-label {
-      font-size: .85rem; opacity: .75;
+    #order-count-label { font-size: .85rem; opacity: .75; }
+
+    .status-banner {
+      text-align: center; padding: .6rem 1rem;
+      font-weight: 700; font-size: .9rem;
     }
+    .status-banner.closed { background: #FEE2E2; color: #991B1B; }
+    .status-banner.open   { display: none; }
   </style>
 </head>
 <body>
 
 <header class="admin-header">
   <div>
-    <div class="admin-title">🍔 Chef Dashboard</div>
+    <div class="admin-title">👨‍🍳 Chef Dashboard</div>
     <div id="order-count-label"><span class="live-dot"></span>Live — 0 orders</div>
   </div>
-  <div style="font-size:1.5rem">👨‍🍳</div>
+  <div class="header-actions">
+    <button id="btn-toggle-orders" class="open">🔒 Close Orders</button>
+    <div style="font-size:1.5rem">🍔</div>
+  </div>
 </header>
+
+<div id="status-banner" class="status-banner open">Orders are closed — tap "Open Orders" to resume</div>
 
 <div class="summary-row" id="summary-row">
   <span class="summary-pill summary-total">Total: 0</span>

@@ -1,5 +1,35 @@
 let orders = [];
 let burgers = [];
+let ordersOpen = true;
+
+// ── Sound alert ───────────────────────────────────────────────────────────────
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playNewOrderSound() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+
+    // Two-tone chime: high note then slightly higher
+    [[880, 0], [1100, 0.18]].forEach(([freq, delay]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now + delay);
+      gain.gain.linearRampToValueAtTime(0.35, now + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.5);
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.55);
+    });
+  } catch (_) { /* audio blocked — no-op */ }
+}
 
 // ── Time helpers ──────────────────────────────────────────────────────────────
 function timeAgo(isoString) {
@@ -9,7 +39,6 @@ function timeAgo(isoString) {
   return `${Math.floor(diff / 3600)}h ago`;
 }
 
-// Update all "X ago" labels every 30 seconds
 setInterval(() => {
   document.querySelectorAll('[data-created]').forEach(el => {
     el.textContent = timeAgo(el.dataset.created);
@@ -35,7 +64,7 @@ function updateSummary() {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const totalPill = document.createElement('span');
   totalPill.className = 'summary-pill summary-total';
-  totalPill.textContent = `Total: ${total}`;
+  totalPill.textContent = `Pending: ${total}`;
   row.appendChild(totalPill);
 
   Object.entries(counts).forEach(([name, count]) => {
@@ -48,11 +77,29 @@ function updateSummary() {
   });
 }
 
+function updateToggleButton() {
+  const btn = document.getElementById('btn-toggle-orders');
+  const banner = document.getElementById('status-banner');
+  if (ordersOpen) {
+    btn.textContent = '🔒 Close Orders';
+    btn.className = 'open';
+    banner.className = 'status-banner open';
+  } else {
+    btn.textContent = '✅ Open Orders';
+    btn.className = 'closed';
+    banner.className = 'status-banner closed';
+    banner.textContent = '🔒 Orders are CLOSED — tap "Open Orders" to resume';
+  }
+}
+
+function escHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function createOrderCard(order) {
   const card = document.createElement('div');
   card.className = `order-card${order.done ? ' done' : ''}`;
   card.id = `order-${order.id}`;
-  card.dataset.orderId = order.id;
 
   card.innerHTML = `
     <div class="order-accent" style="background:${order.burger.color}"></div>
@@ -60,7 +107,10 @@ function createOrderCard(order) {
       <div class="order-top">
         <span class="order-avatar">${order.avatar}</span>
         <div>
-          <div class="order-meta-name">${escHtml(order.name)}</div>
+          <div class="order-meta-name">
+            ${escHtml(order.name)}
+            <span class="order-num">#${order.id}</span>
+          </div>
           <div class="order-meta-time" data-created="${order.createdAt}">${timeAgo(order.createdAt)}</div>
         </div>
       </div>
@@ -84,16 +134,14 @@ function createOrderCard(order) {
 
 function renderOrders() {
   const grid = document.getElementById('orders-grid');
-  const empty = document.getElementById('empty-state');
+  const emptyEl = document.getElementById('empty-state');
 
-  // Add cards for new orders, update existing
   orders.forEach(order => {
-    const existing = document.getElementById(`order-${order.id}`);
-    if (!existing) {
+    if (!document.getElementById(`order-${order.id}`)) {
       const card = createOrderCard(order);
       card.style.opacity = '0';
       card.style.transform = 'translateY(10px)';
-      if (empty) empty.remove();
+      if (emptyEl) emptyEl.remove();
       grid.prepend(card);
       requestAnimationFrame(() => {
         card.style.transition = 'opacity .3s, transform .3s';
@@ -115,10 +163,6 @@ function renderOrders() {
   updateSummary();
 }
 
-function escHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
 // ── Admin actions ─────────────────────────────────────────────────────────────
 async function toggleDone(id) {
   await fetch(`/api/orders/${id}/done`, { method: 'PATCH' });
@@ -127,6 +171,10 @@ async function toggleDone(id) {
 async function adminRemove(id) {
   if (!confirm('Remove this order from the board?')) return;
   await fetch(`/api/orders/${id}`, { method: 'DELETE' });
+}
+
+async function toggleOrders() {
+  await fetch('/api/status', { method: 'PATCH' });
 }
 
 // ── SSE ───────────────────────────────────────────────────────────────────────
@@ -139,12 +187,21 @@ function connect() {
     if (msg.type === 'init') {
       orders = msg.orders;
       burgers = msg.burgers;
+      ordersOpen = msg.ordersOpen;
+      updateToggleButton();
       renderOrders();
+      return;
+    }
+
+    if (msg.type === 'status') {
+      ordersOpen = msg.ordersOpen;
+      updateToggleButton();
       return;
     }
 
     if (msg.type === 'add') {
       orders.push(msg.order);
+      playNewOrderSound();
       renderOrders();
       return;
     }
@@ -159,12 +216,16 @@ function connect() {
       updateHeader();
       updateSummary();
       if (!orders.length) {
-        const grid = document.getElementById('orders-grid');
-        const empty = document.createElement('div');
-        empty.id = 'empty-state';
-        empty.className = 'empty-state';
-        empty.innerHTML = `<span class="empty-icon">🫙</span><p>No orders yet — waiting for guests</p>`;
-        grid.appendChild(empty);
+        setTimeout(() => {
+          if (!orders.length && !document.getElementById('empty-state')) {
+            const grid = document.getElementById('orders-grid');
+            const empty = document.createElement('div');
+            empty.id = 'empty-state';
+            empty.className = 'empty-state';
+            empty.innerHTML = `<span class="empty-icon">🫙</span><p>No orders yet — waiting for guests</p>`;
+            grid.appendChild(empty);
+          }
+        }, 450);
       }
       return;
     }
@@ -173,10 +234,7 @@ function connect() {
       const idx = orders.findIndex(o => o.id === msg.order.id);
       if (idx !== -1) orders[idx] = msg.order;
       const card = document.getElementById(`order-${msg.order.id}`);
-      if (card) {
-        const newCard = createOrderCard(msg.order);
-        card.replaceWith(newCard);
-      }
+      if (card) card.replaceWith(createOrderCard(msg.order));
       updateHeader();
       updateSummary();
     }
@@ -184,8 +242,14 @@ function connect() {
 
   es.onerror = () => {
     es.close();
-    setTimeout(connect, 3000); // reconnect
+    setTimeout(connect, 3000);
   };
 }
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.getElementById('btn-toggle-orders').addEventListener('click', toggleOrders);
+
+// Unlock audio context on first interaction (browser policy)
+document.addEventListener('click', () => getAudioCtx(), { once: true });
 
 connect();

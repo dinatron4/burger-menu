@@ -20,11 +20,25 @@
     .form-label { font-size: .85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem; display: block; }
     .form-group { margin-bottom: 1.2rem; }
 
+    /* ── Closed screen ── */
+    #screen-closed {
+      background: linear-gradient(145deg, #2D3561, #1A1A2E);
+      justify-content: center; align-items: center; text-align: center; padding: 2rem;
+    }
+    #screen-closed .closed-icon { font-size: 5rem; display: block; margin-bottom: 1rem; }
+    #screen-closed h2 { color: #fff; font-size: 1.8rem; }
+    #screen-closed p  { color: rgba(255,255,255,.65); margin-top: .6rem; font-size: 1rem; }
+
     /* ── Menu screen ── */
     #screen-menu { background: var(--bg); }
     .menu-title { padding: .5rem 1rem 0; }
     .menu-title h2 { font-size: 1.3rem; }
     .menu-title p  { color: var(--muted); font-size: .88rem; margin-top: .2rem; }
+    .closed-banner {
+      background: #E74C3C; color: #fff;
+      text-align: center; padding: .6rem 1rem;
+      font-weight: 700; font-size: .9rem;
+    }
 
     /* ── Detail sheet ── */
     .detail-hero {
@@ -38,17 +52,46 @@
     /* ── Confirm screen ── */
     #screen-confirm { background: var(--bg); justify-content: space-between; }
     .confirm-actions { padding: 1.2rem 1.5rem 2.5rem; display: flex; flex-direction: column; gap: .7rem; }
+
+    .order-number-badge {
+      display: inline-flex; flex-direction: column; align-items: center;
+      background: #fff; border-radius: 20px; padding: 1rem 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.12); margin: 1.2rem auto 0;
+    }
+    .order-number-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .order-number-value { font-size: 3.5rem; font-weight: 900; line-height: 1; color: var(--text); }
+
+    .queue-position {
+      margin-top: 1rem; font-size: .95rem; color: var(--muted);
+      min-height: 1.4rem; transition: all .3s;
+    }
+    .queue-position.next { color: var(--success); font-weight: 700; }
+
+    /* ── Ready screen ── */
+    #screen-ready {
+      background: linear-gradient(145deg, #27AE60, #2ECC71);
+      justify-content: center; align-items: center; text-align: center; padding: 2rem 1.5rem;
+    }
+    #screen-ready .ready-icon { font-size: 6rem; display: block; margin-bottom: 1rem; animation: bounce .6s ease infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+    #screen-ready h2 { color: #fff; font-size: 2rem; font-weight: 900; }
+    #screen-ready p  { color: rgba(255,255,255,.85); margin-top: .5rem; font-size: 1.1rem; }
+    .ready-name { color: #fff; font-weight: 900; }
+    .ready-burger-pill {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(255,255,255,.25); color: #fff;
+      padding: .5rem 1.4rem; border-radius: 50px;
+      font-weight: 700; font-size: 1.1rem; margin-top: 1.2rem;
+    }
   </style>
 </head>
 <body>
 
-<!-- ══════════════════════════════════════════════════════
-     SCREEN 1 — Identity
-════════════════════════════════════════════════════════ -->
+<!-- SCREEN 1 — Identity -->
 <section id="screen-identity" class="screen active">
   <div class="identity-logo slide-up">
     <span class="identity-logo-emoji">🍔</span>
-    <h1>Burger Menu</h1>
+    <h1 id="app-title">Burger Menu</h1>
     <p>Pick your burger, we'll handle the rest</p>
   </div>
 
@@ -69,10 +112,18 @@
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════
-     SCREEN 2 — Menu
-════════════════════════════════════════════════════════ -->
+<!-- SCREEN 2 — Kitchen Closed -->
+<section id="screen-closed" class="screen">
+  <span class="closed-icon">🔒</span>
+  <h2>Kitchen is closed</h2>
+  <p>Orders are not being taken right now.<br>Check back soon!</p>
+</section>
+
+<!-- SCREEN 3 — Menu -->
 <section id="screen-menu" class="screen">
+  <div id="closed-banner" class="closed-banner" style="display:none">
+    🔒 Orders are now closed — no new orders accepted
+  </div>
   <div class="topbar">
     <span class="topbar-avatar" id="topbar-avatar"></span>
     <div>
@@ -89,15 +140,20 @@
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════
-     SCREEN 3 — Confirmation
-════════════════════════════════════════════════════════ -->
+<!-- SCREEN 4 — Order Confirmed -->
 <section id="screen-confirm" class="screen">
   <div class="confirm-hero">
     <span class="confirm-emoji pop-in">✅</span>
     <h2>Order placed!</h2>
     <p style="color:var(--muted); margin-top:.4rem">The chef has been notified.</p>
-    <span id="confirm-pill" class="confirm-burger-name" style="margin-top:1rem"></span>
+    <span id="confirm-pill" class="confirm-burger-name"></span>
+
+    <div class="order-number-badge">
+      <span class="order-number-label">Your order number</span>
+      <span class="order-number-value" id="confirm-order-number">#–</span>
+    </div>
+
+    <div class="queue-position" id="queue-position">Calculating your position…</div>
   </div>
 
   <div class="confirm-actions">
@@ -108,9 +164,15 @@
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════
-     DETAIL SHEET (overlay)
-════════════════════════════════════════════════════════ -->
+<!-- SCREEN 5 — Burger Ready -->
+<section id="screen-ready" class="screen">
+  <span class="ready-icon">🍔</span>
+  <h2>Your burger is ready!</h2>
+  <p><span id="ready-name" class="ready-name"></span>, come pick it up!</p>
+  <div id="ready-burger-pill" class="ready-burger-pill"></div>
+</section>
+
+<!-- DETAIL SHEET (overlay) -->
 <div class="overlay" id="detail-overlay">
   <div class="sheet">
     <div id="detail-hero" class="detail-hero"></div>
