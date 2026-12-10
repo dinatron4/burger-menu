@@ -353,6 +353,29 @@ document.getElementById('btn-order-this').addEventListener('click', async () => 
   showConfirmScreen(order);
 });
 
+document.getElementById('btn-logout').addEventListener('click', () => {
+  if (state.orderId) {
+    alert('You have an active order. Cancel it first before changing user.');
+    return;
+  }
+  if (!confirm('Change user? Your name and avatar will be cleared.')) return;
+
+  // Clear session
+  localStorage.clear();
+  state.name = '';
+  state.avatar = '';
+  state.orderId = null;
+  state.currentOrder = null;
+  state.selectedBurger = null;
+
+  // Reset identity form
+  document.getElementById('input-name').value = '';
+  document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn-start').disabled = true;
+
+  showScreen('screen-identity');
+});
+
 document.getElementById('btn-browse-menu').addEventListener('click', () => {
   goToMenu();
 });

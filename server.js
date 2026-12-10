@@ -21,7 +21,7 @@ const BURGERS = [
     id: 2,
     name: 'Mushroom Swiss',
     tagline: 'Earthy, creamy, satisfying',
-    ingredients: ['Beef patty', 'Swiss cheese', 'Sautéed mushrooms', 'Garlic mayonnaise'],
+    ingredients: ['Beef patty', 'Lettuce', 'Swiss cheese', 'Sautéed mushrooms', 'Garlic mayonnaise'],
     color: '#795548',
     emoji: '🍄',
     image: '/images/mushroom-swiss.png',

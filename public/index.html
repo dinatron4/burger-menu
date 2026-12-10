@@ -31,6 +31,12 @@
 
     /* ── Menu screen ── */
     #screen-menu { background: var(--bg); }
+    .btn-logout {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.3rem; padding: .3rem .4rem; border-radius: 8px;
+      color: var(--muted); transition: color .2s;
+    }
+    .btn-logout:hover { color: var(--text); }
     .closed-banner {
       background: #E74C3C; color: #fff;
       text-align: center; padding: .6rem 1rem;
@@ -204,10 +210,11 @@
   </div>
   <div class="topbar">
     <span class="topbar-avatar" id="topbar-avatar"></span>
-    <div>
+    <div style="flex:1">
       <div class="topbar-name" id="topbar-name"></div>
       <div class="topbar-sub">Tap a burger to see what's in it</div>
     </div>
+    <button id="btn-logout" class="btn-logout" title="Change user">⇄</button>
   </div>
 
   <div class="scroll-area">
