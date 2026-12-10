@@ -132,8 +132,8 @@ function buildBurgerGrid(burgers) {
     const card = document.createElement('div');
     card.className = 'burger-card card';
     card.innerHTML = `
-      <div class="burger-card-img" style="background: linear-gradient(135deg, ${burger.color}33, ${burger.color}66)">
-        ${burger.emoji}
+      <div class="burger-card-img">
+        <img src="${burger.image}" alt="${burger.name}">
       </div>
       <div class="burger-card-body">
         <div class="burger-card-name">${burger.name}</div>
@@ -146,9 +146,9 @@ function buildBurgerGrid(burgers) {
 
 function openDetail(burger) {
   state.selectedBurger = burger;
-  document.getElementById('detail-hero').style.cssText =
-    `background: linear-gradient(135deg, ${burger.color}22, ${burger.color}55); font-size:5rem; display:flex; align-items:center; justify-content:center;`;
-  document.getElementById('detail-hero').textContent = burger.emoji;
+  document.getElementById('detail-hero').innerHTML =
+    `<img src="${burger.image}" alt="${burger.name}" style="width:100%;height:100%;object-fit:cover;">`;
+  document.getElementById('detail-hero').style.cssText = '';
   document.getElementById('detail-name').textContent = burger.name;
   document.getElementById('detail-tagline').textContent = burger.tagline;
 

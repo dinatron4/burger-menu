@@ -112,10 +112,13 @@ p  { line-height: 1.5; }
 .burger-card:active { transform: scale(.97); }
 
 .burger-card-img {
-  width: 100%; aspect-ratio: 1 / 1;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 3.5rem;
+  width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
 }
+.burger-card-img img {
+  width: 100%; height: 100%; object-fit: cover;
+  display: block; transition: transform .3s ease;
+}
+.burger-card:active .burger-card-img img { transform: scale(1.04); }
 .burger-card-body { background: var(--surface); padding: .75rem; }
 .burger-card-name { font-weight: 700; font-size: .95rem; }
 .burger-card-tagline { font-size: .78rem; color: var(--muted); margin-top: .15rem; }
