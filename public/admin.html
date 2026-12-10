@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1A1A2E">
+  <title>Admin — Burger Menu</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { background: #F3F4F6; }
+
+    .admin-header {
+      background: #1A1A2E; color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .admin-title { font-size: 1.3rem; font-weight: 800; }
+    .live-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #27AE60; margin-right: .4rem;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .5; transform: scale(.85); }
+    }
+
+    .summary-row {
+      background: #fff; padding: .75rem 1rem;
+      display: flex; gap: .5rem; overflow-x: auto;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .summary-pill {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .3rem .9rem; border-radius: 50px;
+      font-size: .82rem; font-weight: 700; color: #fff;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .summary-total {
+      background: #1A1A2E !important;
+    }
+
+    .orders-grid {
+      display: grid; padding: 1rem; gap: .9rem;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+
+    .order-card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08); overflow: hidden;
+      transition: opacity .4s, transform .4s;
+    }
+    .order-card.done { opacity: .45; }
+    .order-card.removing {
+      opacity: 0; transform: scale(.9);
+      pointer-events: none;
+    }
+    .order-accent { height: 6px; }
+    .order-body { padding: 1rem; }
+    .order-top { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; }
+    .order-avatar { font-size: 2.2rem; }
+    .order-meta-name { font-weight: 700; font-size: 1rem; }
+    .order-meta-time { font-size: .75rem; color: #9CA3AF; }
+    .order-burger-label {
+      display: flex; align-items: center; gap: .4rem;
+      font-weight: 600; font-size: .95rem;
+    }
+    .order-burger-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .order-actions { display: flex; gap: .5rem; margin-top: .9rem; }
+    .order-actions .btn {
+      padding: .5rem .9rem; font-size: .82rem; border-radius: 8px; flex: 1;
+    }
+
+    .empty-state {
+      text-align: center; padding: 5rem 2rem; color: #9CA3AF;
+    }
+    .empty-state .empty-icon { font-size: 4rem; display: block; margin-bottom: 1rem; }
+
+    #order-count-label {
+      font-size: .85rem; opacity: .75;
+    }
+  </style>
+</head>
+<body>
+
+<header class="admin-header">
+  <div>
+    <div class="admin-title">🍔 Chef Dashboard</div>
+    <div id="order-count-label"><span class="live-dot"></span>Live — 0 orders</div>
+  </div>
+  <div style="font-size:1.5rem">👨‍🍳</div>
+</header>
+
+<div class="summary-row" id="summary-row">
+  <span class="summary-pill summary-total">Total: 0</span>
+</div>
+
+<div class="orders-grid" id="orders-grid">
+  <div class="empty-state" id="empty-state">
+    <span class="empty-icon">🫙</span>
+    <p>No orders yet — waiting for guests</p>
+  </div>
+</div>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>

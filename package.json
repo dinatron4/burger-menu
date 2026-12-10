@@ -1,0 +1,12 @@
+{
+  "name": "burger-menu",
+  "version": "1.0.0",
+  "description": "Event burger ordering system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
