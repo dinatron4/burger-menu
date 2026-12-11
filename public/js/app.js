@@ -404,7 +404,17 @@ document.getElementById('btn-order-again').addEventListener('click', () => {
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 async function init() {
-  buildAvatarGrid();
+  // Freeze background video on its last frame
+const bgVideo = document.querySelector('.identity-bg-video');
+if (bgVideo) {
+  bgVideo.addEventListener('ended', () => {
+    bgVideo.pause();
+    // Seek back one frame so the final image stays visible instead of going black
+    bgVideo.currentTime = bgVideo.duration - 0.001;
+  });
+}
+
+buildAvatarGrid();
   connectSSE();
 
   const config = await fetch('/api/config').then(r => r.json());

@@ -9,9 +9,20 @@
   <style>
     /* ── Identity screen ── */
     #screen-identity {
-      background: linear-gradient(145deg, #FF6B35 0%, #FF8C5A 50%, #FFB347 100%);
+      position: relative; overflow: hidden;
       justify-content: center; align-items: stretch; padding: 2rem 1.5rem 3rem;
+      background: #111;
     }
+    .identity-bg-video {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%; object-fit: cover; z-index: 0;
+    }
+    /* dark gradient so logo text and form stay readable */
+    #screen-identity::after {
+      content: ''; position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, rgba(0,0,0,.55) 100%);
+    }
+    .identity-logo, .identity-form { position: relative; z-index: 2; }
     .identity-logo { text-align: center; margin-bottom: 2rem; }
     .identity-logo-emoji { font-size: 4.5rem; display: block; }
     .identity-logo h1 { color: #fff; font-size: 2rem; }
@@ -169,6 +180,9 @@
 
 <!-- SCREEN 1 — Identity -->
 <section id="screen-identity" class="screen active">
+  <video class="identity-bg-video" src="/video/mainvideo.mp4"
+         autoplay muted playsinline preload="auto"></video>
+
   <div class="identity-logo slide-up">
     <span class="identity-logo-emoji">🍔</span>
     <h1 id="app-title">Burger Menu</h1>
