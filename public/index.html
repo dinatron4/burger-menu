@@ -10,26 +10,81 @@
     /* ── Identity screen ── */
     #screen-identity {
       position: relative; overflow: hidden;
-      justify-content: center; align-items: stretch; padding: 2rem 1.5rem 3rem;
-      background: #111;
+      height: 100dvh; max-height: 100dvh;
+      justify-content: flex-end; align-items: stretch;
+      padding: 0; background: #111;
     }
     .identity-bg-video {
-      position: absolute; top: 0; left: 0;
+      position: absolute; inset: 0;
       width: 100%; height: 100%; object-fit: cover; z-index: 0;
     }
-    /* dark gradient so logo text and form stay readable */
     #screen-identity::after {
       content: ''; position: absolute; inset: 0; z-index: 1;
-      background: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, rgba(0,0,0,.55) 100%);
+      background: linear-gradient(to bottom,
+        transparent 0%, transparent 25%,
+        rgba(0,0,0,.52) 55%, rgba(0,0,0,.88) 100%);
     }
-    .identity-logo, .identity-form { position: relative; z-index: 2; }
-    .identity-logo { text-align: center; margin-bottom: 2rem; }
-    .identity-logo-emoji { font-size: 4.5rem; display: block; }
-    .identity-logo h1 { color: #fff; font-size: 2rem; }
-    .identity-logo p  { color: rgba(255,255,255,.85); margin-top: .3rem; }
-    .identity-form { background: #fff; border-radius: 20px; padding: 1.5rem; }
-    .form-label { font-size: .85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem; display: block; }
-    .form-group { margin-bottom: 1.2rem; }
+    .identity-bottom {
+      position: relative; z-index: 2;
+      padding: 0 1.5rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .identity-event-title { margin-bottom: 1.6rem; }
+    .identity-event-title h1 { color: #fff; font-size: 2.1rem; font-weight: 900; line-height: 1.1; }
+    .identity-event-title p  { color: rgba(255,255,255,.75); margin-top: .3rem; }
+    .identity-label {
+      font-size: .78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: rgba(255,255,255,.75); margin-bottom: .4rem; display: block;
+    }
+    .identity-form-group { margin-bottom: .9rem; }
+    .identity-input {
+      width: 100%; padding: .85rem 1.1rem;
+      background: rgba(255,255,255,.12);
+      border: 1.5px solid rgba(255,255,255,.25);
+      border-radius: 14px; color: #fff; font-size: 1rem;
+      outline: none; box-sizing: border-box;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .identity-input::placeholder { color: rgba(255,255,255,.45); }
+    .identity-input:focus { border-color: rgba(255,255,255,.65); background: rgba(255,255,255,.18); }
+    .avatar-pick-row {
+      width: 100%; padding: .85rem 1.1rem;
+      background: rgba(255,255,255,.12);
+      border: 1.5px solid rgba(255,255,255,.25);
+      border-radius: 14px; color: rgba(255,255,255,.85); font-size: 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; box-sizing: border-box;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      transition: background .15s; -webkit-appearance: none; appearance: none;
+    }
+    .avatar-pick-row:active { background: rgba(255,255,255,.22); }
+    .avatar-pick-left { display: flex; align-items: center; gap: .7rem; }
+    .avatar-pick-emoji { font-size: 1.5rem; line-height: 1; }
+    .avatar-pick-arrow { opacity: .55; font-size: 1.3rem; font-weight: 300; }
+
+    /* ── Avatar picker screen ── */
+    #screen-avatar-pick { background: var(--bg); }
+    #screen-avatar-pick.active {
+      animation: slide-in-right .25s cubic-bezier(.25,.46,.45,.94) both;
+    }
+    .avatar-pick-screen-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.2rem; border-bottom: 1px solid var(--border);
+      font-weight: 700; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .avatar-grid-full {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: .9rem; padding: 1.5rem;
+    }
+    .avatar-opt {
+      font-size: 2.5rem; aspect-ratio: 1;
+      border: 3px solid transparent; border-radius: 18px; cursor: pointer;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .15s, border-color .15s, background .15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,.07);
+    }
+    .avatar-opt:active { transform: scale(.9); }
+    .avatar-opt.selected { border-color: var(--brand); background: #FFE8DC; transform: scale(1.05); }
 
     /* ── Closed screen ── */
     #screen-closed {
@@ -183,26 +238,44 @@
   <video class="identity-bg-video" src="/video/mainvideo.mp4"
          autoplay muted playsinline preload="auto"></video>
 
-  <div class="identity-logo slide-up">
-    <span class="identity-logo-emoji">🍔</span>
-    <h1 id="app-title">Burger Menu</h1>
-    <p>Pick your burger, we'll handle the rest</p>
-  </div>
-
-  <div class="identity-form slide-up" style="animation-delay:.1s">
-    <div class="form-group">
-      <label class="form-label" for="input-name">Your name</label>
-      <input id="input-name" class="input" type="text" placeholder="e.g. Alex" autocomplete="off" maxlength="40">
+  <div class="identity-bottom">
+    <div class="identity-event-title">
+      <h1 id="app-title">Board Game Night</h1>
+      <p>Pick your burger, we'll handle the rest</p>
     </div>
 
-    <div class="form-group">
-      <label class="form-label">Pick an avatar</label>
-      <div class="avatar-grid" id="avatar-grid"></div>
+    <div class="identity-form-group">
+      <label class="identity-label" for="input-name">Your name</label>
+      <input id="input-name" class="identity-input" type="text" placeholder="e.g. Alex"
+             autocomplete="off" maxlength="40">
     </div>
 
-    <button id="btn-start" class="btn btn-primary btn-full" style="margin-top:.5rem" disabled>
-      See the menu →
+    <div class="identity-form-group" style="margin-bottom:1.3rem">
+      <label class="identity-label">Avatar</label>
+      <button id="btn-pick-avatar" class="avatar-pick-row" type="button">
+        <span class="avatar-pick-left">
+          <span class="avatar-pick-emoji" id="avatar-preview-emoji">👤</span>
+          <span id="avatar-preview-label">Choose your avatar</span>
+        </span>
+        <span class="avatar-pick-arrow">›</span>
+      </button>
+    </div>
+
+    <button id="btn-start" class="btn btn-primary btn-full" disabled>
+      Let's Play! →
     </button>
+  </div>
+</section>
+
+<!-- SCREEN — Avatar picker (slides in from right) -->
+<section id="screen-avatar-pick" class="screen">
+  <div class="avatar-pick-screen-header">
+    <button class="detail-back-btn" id="btn-avatar-back">←</button>
+    <span>Choose your avatar</span>
+    <span style="width:38px"></span>
+  </div>
+  <div class="scroll-area">
+    <div class="avatar-grid-full" id="avatar-grid-full"></div>
   </div>
 </section>
 

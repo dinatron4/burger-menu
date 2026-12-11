@@ -109,18 +109,25 @@ function goToMenu() {
 }
 
 // ── Build UI ──────────────────────────────────────────────────────────────────
-function buildAvatarGrid() {
-  const grid = document.getElementById('avatar-grid');
+function updateAvatarPreview(emoji) {
+  document.getElementById('avatar-preview-emoji').textContent = emoji;
+  document.getElementById('avatar-preview-label').textContent = 'Tap to change';
+}
+
+function buildAvatarPickerScreen() {
+  const grid = document.getElementById('avatar-grid-full');
   AVATARS.forEach(emoji => {
     const btn = document.createElement('button');
-    btn.className = 'avatar-btn';
+    btn.className = 'avatar-opt';
     btn.textContent = emoji;
     btn.type = 'button';
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
+      document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       state.avatar = emoji;
+      updateAvatarPreview(emoji);
       validateStart();
+      showScreen('screen-identity');
     });
     grid.appendChild(btn);
   });
@@ -322,11 +329,19 @@ function connectSSE() {
 }
 
 // ── Event wiring ──────────────────────────────────────────────────────────────
+document.getElementById('btn-pick-avatar').addEventListener('click', () => {
+  showScreen('screen-avatar-pick');
+});
+
+document.getElementById('btn-avatar-back').addEventListener('click', () => {
+  showScreen('screen-identity');
+});
+
 document.getElementById('input-name').addEventListener('input', validateStart);
 
 document.getElementById('btn-start').addEventListener('click', async () => {
   state.name = document.getElementById('input-name').value.trim();
-  state.avatar = document.querySelector('.avatar-btn.selected')?.textContent ?? state.avatar;
+  // state.avatar already set when user picked from avatar screen
   saveSession();
 
   if (!state.burgers.length) {
@@ -370,7 +385,9 @@ document.getElementById('btn-logout').addEventListener('click', () => {
 
   // Reset identity form
   document.getElementById('input-name').value = '';
-  document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('avatar-preview-emoji').textContent = '👤';
+  document.getElementById('avatar-preview-label').textContent = 'Choose your avatar';
+  document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
   document.getElementById('btn-start').disabled = true;
 
   showScreen('screen-identity');
@@ -414,7 +431,7 @@ if (bgVideo) {
   });
 }
 
-buildAvatarGrid();
+buildAvatarPickerScreen();
   connectSSE();
 
   const config = await fetch('/api/config').then(r => r.json());
@@ -433,8 +450,9 @@ buildAvatarGrid();
   state.name   = savedName;
   state.avatar = savedAvatar;
   document.getElementById('input-name').value = savedName;
-  document.querySelectorAll('.avatar-btn').forEach(btn => {
-    if (btn.textContent === savedAvatar) btn.classList.add('selected');
+  updateAvatarPreview(savedAvatar);
+  document.querySelectorAll('.avatar-opt').forEach(btn => {
+    btn.classList.toggle('selected', btn.textContent === savedAvatar);
   });
   validateStart();
 

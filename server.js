@@ -65,7 +65,7 @@ app.get('/admin', (_req, res) =>
 // Config — event name and ordering status
 app.get('/api/config', (_req, res) => {
   res.json({
-    eventName: process.env.EVENT_NAME || 'Burger Menu',
+    eventName: process.env.EVENT_NAME || 'Board Game Night',
     ordersOpen,
   });
 });
