@@ -127,7 +127,7 @@ function buildAvatarPickerScreen() {
       state.avatar = emoji;
       updateAvatarPreview(emoji);
       validateStart();
-      showScreen('screen-identity');
+      showScreen('screen-identity-form');
     });
     grid.appendChild(btn);
   });
@@ -329,12 +329,20 @@ function connectSSE() {
 }
 
 // ── Event wiring ──────────────────────────────────────────────────────────────
+document.getElementById('btn-enter').addEventListener('click', () => {
+  showScreen('screen-identity-form');
+});
+
+document.getElementById('btn-identity-form-back').addEventListener('click', () => {
+  showScreen('screen-identity');
+});
+
 document.getElementById('btn-pick-avatar').addEventListener('click', () => {
   showScreen('screen-avatar-pick');
 });
 
 document.getElementById('btn-avatar-back').addEventListener('click', () => {
-  showScreen('screen-identity');
+  showScreen('screen-identity-form');
 });
 
 document.getElementById('input-name').addEventListener('input', validateStart);

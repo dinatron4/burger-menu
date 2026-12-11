@@ -11,26 +11,32 @@
     #screen-identity {
       position: relative; overflow: hidden;
       height: 100dvh; max-height: 100dvh;
-      justify-content: flex-end; align-items: stretch;
+      justify-content: space-between; align-items: stretch;
       padding: 0; background: #111;
     }
     .identity-bg-video {
       position: absolute; inset: 0;
       width: 100%; height: 100%; object-fit: contain; z-index: 0;
     }
-    #screen-identity::after {
-      content: ''; position: absolute; inset: 0; z-index: 1;
-      background: linear-gradient(to bottom,
-        transparent 0%, transparent 25%,
-        rgba(0,0,0,.52) 55%, rgba(0,0,0,.88) 100%);
+    #screen-identity::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 38%; z-index: 1;
+      background: linear-gradient(to bottom, rgba(0,0,0,.72) 0%, transparent 100%);
     }
-    .identity-bottom {
+    #screen-identity::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 25%; z-index: 1;
+      background: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 100%);
+    }
+    .identity-top {
+      position: relative; z-index: 2;
+      padding: calc(env(safe-area-inset-top, 0px) + 2rem) 1.5rem 1rem;
+    }
+    .identity-top h1 { color: #fff; font-size: 2.1rem; font-weight: 900; line-height: 1.1; }
+    .identity-top p  { color: rgba(255,255,255,.8); margin-top: .3rem; }
+    .identity-cta {
       position: relative; z-index: 2;
       padding: 0 1.5rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
     }
-    .identity-event-title { margin-bottom: 1.6rem; }
-    .identity-event-title h1 { color: #fff; font-size: 2.1rem; font-weight: 900; line-height: 1.1; }
-    .identity-event-title p  { color: rgba(255,255,255,.75); margin-top: .3rem; }
+    /* glass inputs — used on the form screen (dark bg) */
     .identity-label {
       font-size: .78rem; font-weight: 700; text-transform: uppercase;
       letter-spacing: .06em; color: rgba(255,255,255,.75); margin-bottom: .4rem; display: block;
@@ -60,6 +66,26 @@
     .avatar-pick-left { display: flex; align-items: center; gap: .7rem; }
     .avatar-pick-emoji { font-size: 1.5rem; line-height: 1; }
     .avatar-pick-arrow { opacity: .55; font-size: 1.3rem; font-weight: 300; }
+
+    /* ── Identity form screen (slides up from bottom) ── */
+    #screen-identity-form { background: #111; }
+    #screen-identity-form.active {
+      animation: slide-in-bottom .32s cubic-bezier(.25,.46,.45,.94) both;
+    }
+    @keyframes slide-in-bottom {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    .idf-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,.12);
+      font-weight: 700; font-size: 1.05rem; color: #fff; flex-shrink: 0;
+    }
+    .idf-body { flex: 1; padding: 2rem 1.5rem 1rem; display: flex; flex-direction: column; }
+    .idf-footer {
+      flex-shrink: 0;
+      padding: .9rem 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px));
+    }
 
     /* ── Avatar picker screen ── */
     #screen-avatar-pick { background: var(--bg); }
@@ -233,24 +259,35 @@
 </head>
 <body>
 
-<!-- SCREEN 1 — Identity -->
+<!-- SCREEN 1 — Identity landing -->
 <section id="screen-identity" class="screen active">
   <video class="identity-bg-video" src="/video/mainvideo.mp4"
          autoplay muted playsinline preload="auto"></video>
 
-  <div class="identity-bottom">
-    <div class="identity-event-title">
-      <h1 id="app-title">Board Game Night</h1>
-      <p>Pick your burger, we'll handle the rest</p>
-    </div>
+  <div class="identity-top">
+    <h1 id="app-title">Board Game Night</h1>
+    <p>Pick your burger, we'll handle the rest</p>
+  </div>
 
+  <div class="identity-cta">
+    <button id="btn-enter" class="btn btn-primary btn-full">Let's eat! →</button>
+  </div>
+</section>
+
+<!-- SCREEN — Identity form (slides up from bottom) -->
+<section id="screen-identity-form" class="screen">
+  <div class="idf-header">
+    <button id="btn-identity-form-back" class="detail-back-btn">←</button>
+    <span>Your details</span>
+    <span style="width:38px"></span>
+  </div>
+  <div class="idf-body">
     <div class="identity-form-group">
       <label class="identity-label" for="input-name">Your name</label>
       <input id="input-name" class="identity-input" type="text" placeholder="e.g. Alex"
              autocomplete="off" maxlength="40">
     </div>
-
-    <div class="identity-form-group" style="margin-bottom:1.3rem">
+    <div class="identity-form-group">
       <label class="identity-label">Avatar</label>
       <button id="btn-pick-avatar" class="avatar-pick-row" type="button">
         <span class="avatar-pick-left">
@@ -260,9 +297,10 @@
         <span class="avatar-pick-arrow">›</span>
       </button>
     </div>
-
+  </div>
+  <div class="idf-footer">
     <button id="btn-start" class="btn btn-primary btn-full" disabled>
-      Let's Play! →
+      Continue →
     </button>
   </div>
 </section>
