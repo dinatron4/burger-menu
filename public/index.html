@@ -121,6 +121,57 @@
     .avatar-opt:active { transform: scale(.9); }
     .avatar-opt.selected { border-color: var(--brand); background: #FFE8DC; transform: scale(1.05); }
 
+    /* ── Meal choice screen ── */
+    #screen-meal { background: var(--bg); }
+    #screen-meal.active {
+      animation: slide-in-right .25s cubic-bezier(.25,.46,.45,.94) both;
+    }
+    .meal-screen-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.2rem; border-bottom: 1px solid var(--border);
+      font-weight: 700; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .meal-screen-subheader {
+      padding: 1.2rem 1.5rem .4rem;
+      font-size: .9rem; color: var(--muted);
+    }
+    .meal-screen-subheader strong { color: var(--text); }
+    .meal-options { padding: .6rem 1.5rem 2rem; }
+    .meal-option {
+      width: 100%; background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 20px; padding: 1.3rem 1.4rem;
+      cursor: pointer; display: flex; align-items: center; gap: 1.1rem;
+      transition: border-color .15s, transform .15s;
+      margin-bottom: .9rem; text-align: left;
+      -webkit-appearance: none; appearance: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .meal-option:active { transform: scale(.97); border-color: var(--brand); }
+    .meal-option:disabled { opacity: .6; pointer-events: none; }
+    .meal-option-icon { font-size: 2.2rem; flex-shrink: 0; line-height: 1; }
+    .meal-option-title { font-weight: 800; font-size: 1.08rem; color: var(--text); }
+    .meal-option-sub { color: var(--muted); font-size: .86rem; margin-top: .2rem; }
+
+    /* ── Confirm screen extras ── */
+    .confirm-meal-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: #EEF2FF; color: #4338CA;
+      font-size: .82rem; font-weight: 700;
+      padding: .28rem .9rem; border-radius: 50px; margin-top: .5rem;
+    }
+    .confirm-removed-section {
+      margin-top: .65rem; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: center; gap: .3rem;
+    }
+    .confirm-removed-label { font-size: .82rem; color: var(--muted); font-weight: 600; margin-right: .1rem; }
+    .confirm-removed-tag {
+      background: #FEE2E2; color: #DC2626;
+      font-size: .78rem; font-weight: 600;
+      padding: .15rem .55rem; border-radius: 50px;
+      text-decoration: line-through;
+    }
+
     /* ── Closed screen ── */
     #screen-closed {
       background: linear-gradient(145deg, #2D3561, #1A1A2E);
@@ -378,7 +429,35 @@
   </div>
 
   <div class="detail-footer">
-    <button id="btn-order-this" class="btn btn-primary btn-full">Order this!</button>
+    <button id="btn-order-this" class="btn btn-primary btn-full">Choose your meal →</button>
+  </div>
+</section>
+
+<!-- SCREEN 4b — Meal choice (slides in from right) -->
+<section id="screen-meal" class="screen">
+  <div class="meal-screen-header">
+    <button class="detail-back-btn" id="btn-meal-back" style="background:var(--surface); border:1px solid var(--border); box-shadow:none;">←</button>
+    <span>Choose your meal</span>
+    <span style="width:38px"></span>
+  </div>
+  <p class="meal-screen-subheader">
+    You're ordering a <strong id="meal-burger-name"></strong>. How would you like it?
+  </p>
+  <div class="meal-options">
+    <button id="btn-meal-burger" class="meal-option">
+      <span class="meal-option-icon">🍔</span>
+      <div>
+        <div class="meal-option-title">Just the burger</div>
+        <div class="meal-option-sub">The burger only, nothing else</div>
+      </div>
+    </button>
+    <button id="btn-meal-menu" class="meal-option">
+      <span class="meal-option-icon">🍔🍟🥤</span>
+      <div>
+        <div class="meal-option-title">Full menu</div>
+        <div class="meal-option-sub">Burger + a side + a drink</div>
+      </div>
+    </button>
   </div>
 </section>
 
@@ -389,6 +468,12 @@
     <h2>Order placed!</h2>
     <p style="color:var(--muted); margin-top:.4rem">The chef has been notified.</p>
     <span id="confirm-pill" class="confirm-burger-name"></span>
+    <span id="confirm-meal-badge" class="confirm-meal-badge" style="display:none">🍟🥤 Full menu</span>
+
+    <div id="confirm-removed-section" class="confirm-removed-section" style="display:none">
+      <span class="confirm-removed-label">No:</span>
+      <span id="confirm-removed-items"></span>
+    </div>
 
     <div class="order-number-badge">
       <span class="order-number-label">Your order number</span>

@@ -118,6 +118,10 @@ function createOrderCard(order) {
         <span class="order-burger-dot" style="background:${order.burger.color}"></span>
         ${order.burger.emoji} ${escHtml(order.burger.name)}
       </div>
+      ${order.mealChoice === 'menu'
+        ? `<div class="order-meal-menu">🍟🥤 Full menu</div>`
+        : ''
+      }
       ${order.removedIngredients?.length
         ? `<div class="order-removed">❌ No: ${order.removedIngredients.map(escHtml).join(', ')}</div>`
         : ''

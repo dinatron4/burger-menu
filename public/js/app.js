@@ -10,6 +10,7 @@ const state = {
   ordersOpen: true,
   allOrders: [],
   ingredientSelections: {}, // ingredient → 0 or 1
+  mealChoice: 'burger',     // 'burger' | 'menu'
 };
 
 // ── Session persistence ───────────────────────────────────────────────────────
@@ -60,6 +61,22 @@ function showConfirmScreen(order) {
   pill.style.background = order.burger.color;
   document.getElementById('confirm-order-number').textContent = `#${order.id}`;
   updateQueueDisplay();
+
+  // Meal badge
+  const mealBadge = document.getElementById('confirm-meal-badge');
+  mealBadge.style.display = order.mealChoice === 'menu' ? 'inline-flex' : 'none';
+
+  // Removed ingredients
+  const removedSection = document.getElementById('confirm-removed-section');
+  const removedItems = document.getElementById('confirm-removed-items');
+  if (order.removedIngredients && order.removedIngredients.length > 0) {
+    removedItems.innerHTML = order.removedIngredients
+      .map(ing => `<span class="confirm-removed-tag">${ing}</span>`).join('');
+    removedSection.style.display = 'flex';
+  } else {
+    removedSection.style.display = 'none';
+  }
+
   showScreen('screen-confirm');
 }
 
@@ -238,7 +255,7 @@ function validateStart() {
 }
 
 // ── API ───────────────────────────────────────────────────────────────────────
-async function placeOrder(burgerId) {
+async function placeOrder(burgerId, mealChoice) {
   const selected = Object.entries(state.ingredientSelections)
     .filter(([, q]) => q === 1).map(([ing]) => ing);
   const removed = Object.entries(state.ingredientSelections)
@@ -250,6 +267,7 @@ async function placeOrder(burgerId) {
     body: JSON.stringify({
       name: state.name, avatar: state.avatar, burgerId,
       ingredients: selected, removedIngredients: removed,
+      mealChoice: mealChoice || 'burger',
     }),
   });
   if (res.status === 403) { alert('Orders are currently closed.'); return null; }
@@ -359,22 +377,33 @@ document.getElementById('btn-start').addEventListener('click', async () => {
   goToMenu();
 });
 
-document.getElementById('btn-detail-back').addEventListener('click', closeDetail);
-
-document.getElementById('btn-order-this').addEventListener('click', async () => {
+document.getElementById('btn-order-this').addEventListener('click', () => {
   const burger = state.selectedBurger;
   if (!burger || !state.ordersOpen) return;
+  document.getElementById('meal-burger-name').textContent = burger.name;
+  showScreen('screen-meal');
+});
 
-  document.getElementById('btn-order-this').disabled = true;
-  const order = await placeOrder(burger.id);
-  document.getElementById('btn-order-this').disabled = false;
+document.getElementById('btn-meal-back').addEventListener('click', () => {
+  showScreen('screen-detail');
+});
+
+async function chooseMealAndOrder(mealChoice) {
+  const burger = state.selectedBurger;
+  if (!burger || !state.ordersOpen) return;
+  document.querySelectorAll('.meal-option').forEach(b => { b.disabled = true; });
+  const order = await placeOrder(burger.id, mealChoice);
+  document.querySelectorAll('.meal-option').forEach(b => { b.disabled = false; });
   if (!order) return;
-
   state.orderId = order.id;
   saveSession();
-  closeDetail();
   showConfirmScreen(order);
-});
+}
+
+document.getElementById('btn-meal-burger').addEventListener('click', () => chooseMealAndOrder('burger'));
+document.getElementById('btn-meal-menu').addEventListener('click', () => chooseMealAndOrder('menu'));
+
+document.getElementById('btn-detail-back').addEventListener('click', closeDetail);
 
 document.getElementById('btn-logout').addEventListener('click', () => {
   if (state.orderId) {
