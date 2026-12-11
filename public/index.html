@@ -12,63 +12,71 @@
       position: relative; overflow: hidden;
       height: 100dvh; max-height: 100dvh;
       justify-content: space-between; align-items: stretch;
-      padding: 0; background: #111;
+      padding: 0; background: #1C0900;
     }
     .identity-bg-video {
       position: absolute; inset: 0;
-      width: 100%; height: 100%; object-fit: contain; z-index: 0;
+      width: 100%; height: 100%; object-fit: cover; z-index: 0;
     }
     #screen-identity::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 38%; z-index: 1;
-      background: linear-gradient(to bottom, rgba(0,0,0,.72) 0%, transparent 100%);
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 42%; z-index: 1;
+      background: linear-gradient(to bottom, rgba(20,8,0,.78) 0%, transparent 100%);
     }
     #screen-identity::after {
-      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 25%; z-index: 1;
-      background: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 100%);
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 28%; z-index: 1;
+      background: linear-gradient(to top, rgba(20,8,0,.85) 0%, transparent 100%);
     }
     .identity-top {
       position: relative; z-index: 2;
       padding: calc(env(safe-area-inset-top, 0px) + 2rem) 1.5rem 1rem;
     }
     .identity-top h1 { color: #fff; font-size: 2.1rem; font-weight: 900; line-height: 1.1; }
-    .identity-top p  { color: rgba(255,255,255,.8); margin-top: .3rem; }
+    .identity-top p  { color: rgba(255,210,170,.85); margin-top: .3rem; }
     .identity-cta {
       position: relative; z-index: 2;
       padding: 0 1.5rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
     }
-    /* glass inputs — used on the form screen (dark bg) */
+    /* glass inputs — used on the form screen */
     .identity-label {
       font-size: .78rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .06em; color: rgba(255,255,255,.75); margin-bottom: .4rem; display: block;
+      letter-spacing: .06em; color: rgba(255,195,140,.8); margin-bottom: .4rem; display: block;
     }
     .identity-form-group { margin-bottom: .9rem; }
     .identity-input {
       width: 100%; padding: .85rem 1.1rem;
-      background: rgba(255,255,255,.12);
-      border: 1.5px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.1);
+      border: 1.5px solid rgba(255,160,80,.3);
       border-radius: 14px; color: #fff; font-size: 1rem;
       outline: none; box-sizing: border-box;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
-    .identity-input::placeholder { color: rgba(255,255,255,.45); }
-    .identity-input:focus { border-color: rgba(255,255,255,.65); background: rgba(255,255,255,.18); }
+    .identity-input::placeholder { color: rgba(255,195,140,.45); }
+    .identity-input:focus { border-color: rgba(255,140,50,.75); background: rgba(255,255,255,.14); }
     .avatar-pick-row {
       width: 100%; padding: .85rem 1.1rem;
-      background: rgba(255,255,255,.12);
-      border: 1.5px solid rgba(255,255,255,.25);
-      border-radius: 14px; color: rgba(255,255,255,.85); font-size: 1rem;
+      background: rgba(255,255,255,.1);
+      border: 1.5px solid rgba(255,160,80,.3);
+      border-radius: 14px; color: rgba(255,230,200,.9); font-size: 1rem;
       display: flex; align-items: center; justify-content: space-between;
       cursor: pointer; box-sizing: border-box;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       transition: background .15s; -webkit-appearance: none; appearance: none;
     }
-    .avatar-pick-row:active { background: rgba(255,255,255,.22); }
+    .avatar-pick-row:active { background: rgba(255,255,255,.18); }
     .avatar-pick-left { display: flex; align-items: center; gap: .7rem; }
     .avatar-pick-emoji { font-size: 1.5rem; line-height: 1; }
-    .avatar-pick-arrow { opacity: .55; font-size: 1.3rem; font-weight: 300; }
+    .avatar-pick-arrow { opacity: .5; font-size: 1.3rem; font-weight: 300; }
 
     /* ── Identity form screen (slides up from bottom) ── */
-    #screen-identity-form { background: #111; }
+    #screen-identity-form {
+      background: linear-gradient(165deg, #1C0900 0%, #2D1500 55%, #1C0900 100%);
+      position: relative; overflow: hidden;
+    }
+    #screen-identity-form::before {
+      content: ''; position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+      width: 340px; height: 260px; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(255,110,30,.18) 0%, transparent 68%);
+    }
     #screen-identity-form.active {
       animation: slide-in-bottom .32s cubic-bezier(.25,.46,.45,.94) both;
     }
@@ -78,12 +86,13 @@
     }
     .idf-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 1rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,.12);
-      font-weight: 700; font-size: 1.05rem; color: #fff; flex-shrink: 0;
+      padding: 1rem 1.2rem; border-bottom: 1px solid rgba(255,140,60,.18);
+      font-weight: 700; font-size: 1.05rem; color: rgba(255,230,200,.95); flex-shrink: 0;
+      position: relative; z-index: 1;
     }
-    .idf-body { flex: 1; padding: 2rem 1.5rem 1rem; display: flex; flex-direction: column; }
+    .idf-body { flex: 1; padding: 2rem 1.5rem 1rem; display: flex; flex-direction: column; position: relative; z-index: 1; }
     .idf-footer {
-      flex-shrink: 0;
+      flex-shrink: 0; position: relative; z-index: 1;
       padding: .9rem 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px));
     }
 
