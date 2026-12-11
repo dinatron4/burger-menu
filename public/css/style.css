@@ -202,3 +202,27 @@ p  { line-height: 1.5; }
   to   { transform: translateY(0); opacity: 1; }
 }
 .slide-up { animation: slide-up .3s ease both; }
+
+/* ── Dark mode toggle button ── */
+.btn-darkmode {
+  background: none; border: none; cursor: pointer;
+  font-size: 1.3rem; padding: .3rem .4rem; border-radius: 8px;
+  color: var(--muted); transition: color .2s;
+}
+.btn-darkmode:hover { color: var(--text); }
+
+/* ── Dark mode ── */
+body.dark {
+  --bg: #161616;
+  --surface: #222222;
+  --text: #F0F0F0;
+  --muted: #9CA3AF;
+  --border: #333333;
+}
+body.dark .order-number-badge { background: var(--surface); color: var(--text); }
+body.dark .confirm-meal-badge { background: #1e1b4b; color: #a5b4fc; }
+body.dark .confirm-removed-tag { background: #450a0a; color: #fca5a5; }
+body.dark .pending-banner { background: #2d1700; color: #fb923c; }
+body.dark .pending-banner button { color: #fb923c; }
+body.dark .order-number-label { color: var(--muted); }
+body.dark .order-number-value { color: var(--text); }

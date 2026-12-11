@@ -31,6 +31,13 @@ function clearOrder() {
   localStorage.removeItem('burger_orderId');
 }
 
+// ── Dark mode ────────────────────────────────────────────────────────────────
+function applyDarkMode(dark) {
+  document.body.classList.toggle('dark', dark);
+  document.getElementById('btn-darkmode').textContent = dark ? '☀️' : '🌙';
+  localStorage.setItem('burger_dark', dark ? '1' : '0');
+}
+
 // ── Screen helpers ────────────────────────────────────────────────────────────
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -347,6 +354,10 @@ function connectSSE() {
 }
 
 // ── Event wiring ──────────────────────────────────────────────────────────────
+document.getElementById('btn-darkmode').addEventListener('click', () => {
+  applyDarkMode(!document.body.classList.contains('dark'));
+});
+
 document.getElementById('btn-enter').addEventListener('click', () => {
   showScreen('screen-identity-form');
 });
@@ -458,6 +469,9 @@ document.getElementById('btn-order-again').addEventListener('click', () => {
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 async function init() {
+  // Restore dark mode preference immediately so there's no flash
+  if (localStorage.getItem('burger_dark') === '1') applyDarkMode(true);
+
   // Freeze background video on its last frame
 const bgVideo = document.querySelector('.identity-bg-video');
 if (bgVideo) {
