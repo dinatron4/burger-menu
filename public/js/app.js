@@ -31,6 +31,47 @@ function clearOrder() {
   state.currentOrder = null;
   state.selectedBurger = null;
   localStorage.removeItem('burger_orderId');
+  stopReadyBeep();
+}
+
+// ── Ready beep ────────────────────────────────────────────────────────────────
+let _audioCtx = null;
+let _beepInterval = null;
+
+function _getAudioCtx() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return _audioCtx;
+}
+
+function playReadyBeep() {
+  try {
+    const ctx = _getAudioCtx();
+    const now = ctx.currentTime;
+    [[880, 0], [1100, 0.14]].forEach(([freq, delay]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now + delay);
+      gain.gain.linearRampToValueAtTime(0.4, now + delay + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.25);
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.28);
+    });
+  } catch (_) {}
+}
+
+function startReadyBeep() {
+  stopReadyBeep();
+  playReadyBeep();
+  _beepInterval = setInterval(playReadyBeep, 3000);
+}
+
+function stopReadyBeep() {
+  clearInterval(_beepInterval);
+  _beepInterval = null;
 }
 
 // ── Dark mode ────────────────────────────────────────────────────────────────
@@ -94,6 +135,7 @@ function showReadyScreen(order) {
   document.getElementById('ready-burger-pill').textContent =
     `${order.burger.emoji}  ${order.burger.name}`;
   showScreen('screen-ready');
+  startReadyBeep();
 }
 
 function applyOrdersStatus(open) {
@@ -486,6 +528,7 @@ document.addEventListener('click', () => {
 }, { once: true });
 
 document.getElementById('btn-confirm-receipt').addEventListener('click', () => {
+  stopReadyBeep();
   // Reset feedback state for fresh entry
   state.rating = null;
   state.tipAmount = 0;
