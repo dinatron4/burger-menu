@@ -479,13 +479,11 @@ document.getElementById('btn-cancel-order').addEventListener('click', async () =
   }
 });
 
-document.getElementById('btn-sound').addEventListener('click', () => {
+// Unmute video on first user interaction (browsers block autoplay with sound)
+document.addEventListener('click', () => {
   const bgVideo = document.querySelector('.identity-bg-video');
-  if (!bgVideo) return;
-  bgVideo.muted = !bgVideo.muted;
-  document.getElementById('btn-sound').textContent = bgVideo.muted ? '🔇' : '🔊';
-  localStorage.setItem('burger_sound', bgVideo.muted ? '0' : '1');
-});
+  if (bgVideo) bgVideo.muted = false;
+}, { once: true });
 
 document.getElementById('btn-confirm-receipt').addEventListener('click', () => {
   // Reset feedback state for fresh entry
@@ -552,10 +550,6 @@ if (bgVideo) {
     // Seek back one frame so the final image stays visible instead of going black
     bgVideo.currentTime = bgVideo.duration - 0.001;
   });
-  if (localStorage.getItem('burger_sound') === '1') {
-    bgVideo.muted = false;
-    document.getElementById('btn-sound').textContent = '🔊';
-  }
 }
 
 buildAvatarPickerScreen();
