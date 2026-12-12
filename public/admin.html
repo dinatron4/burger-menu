@@ -93,6 +93,22 @@
     }
     .status-banner.closed { background: #FEE2E2; color: #991B1B; }
     .status-banner.open   { display: none; }
+
+    .tip-total { background: #059669 !important; }
+    #tips-label { font-size: .85rem; opacity: .8; margin-top: .25rem; transition: color .4s; }
+    #tips-label.flash { color: #4ADE80; opacity: 1; }
+
+    .tip-toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100;
+      background: #064E3B; color: #D1FAE5;
+      padding: .8rem 1.2rem; border-radius: 12px;
+      font-weight: 700; font-size: .92rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,.3);
+      transform: translateY(140%); opacity: 0;
+      transition: transform .3s cubic-bezier(.25,.46,.45,.94), opacity .3s;
+      pointer-events: none;
+    }
+    .tip-toast.visible { transform: translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
@@ -101,12 +117,15 @@
   <div>
     <div class="admin-title">👨‍🍳 Chef Dashboard</div>
     <div id="order-count-label"><span class="live-dot"></span>Live — 0 orders</div>
+    <div id="tips-label">💰 Tips: 0 HUF</div>
   </div>
   <div class="header-actions">
     <button id="btn-toggle-orders" class="open">🔒 Close Orders</button>
     <div style="font-size:1.5rem">🍔</div>
   </div>
 </header>
+
+<div id="tip-toast" class="tip-toast"></div>
 
 <div id="status-banner" class="status-banner open">Orders are closed — tap "Open Orders" to resume</div>
 

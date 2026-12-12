@@ -1,6 +1,7 @@
 let orders = [];
 let burgers = [];
 let ordersOpen = true;
+let totalTips = 0;
 
 // ── Sound alert ───────────────────────────────────────────────────────────────
 let audioCtx = null;
@@ -29,6 +30,44 @@ function playNewOrderSound() {
       osc.stop(now + delay + 0.55);
     });
   } catch (_) { /* audio blocked — no-op */ }
+}
+
+function playTipSound() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    [[523, 0], [659, 0.09], [784, 0.18]].forEach(([freq, delay]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now + delay);
+      gain.gain.linearRampToValueAtTime(0.2, now + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.28);
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.32);
+    });
+  } catch (_) {}
+}
+
+let toastTimer = null;
+function showTipToast(msg) {
+  const toast = document.getElementById('tip-toast');
+  toast.textContent = msg;
+  toast.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('visible'), 3500);
+}
+
+function updateTipsDisplay(flash = false) {
+  const el = document.getElementById('tips-label');
+  el.textContent = `💰 Tips: ${totalTips} HUF`;
+  if (flash) {
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 1000);
+  }
 }
 
 // ── Time helpers ──────────────────────────────────────────────────────────────
@@ -75,6 +114,11 @@ function updateSummary() {
     pill.textContent = `${burger?.emoji ?? ''} ${name}: ${count}`;
     row.appendChild(pill);
   });
+
+  const tipPill = document.createElement('span');
+  tipPill.className = 'summary-pill tip-total';
+  tipPill.textContent = `💰 ${totalTips} HUF`;
+  row.appendChild(tipPill);
 }
 
 function updateToggleButton() {
@@ -196,7 +240,9 @@ function connect() {
       orders = msg.orders;
       burgers = msg.burgers;
       ordersOpen = msg.ordersOpen;
+      totalTips = msg.totalTips ?? 0;
       updateToggleButton();
+      updateTipsDisplay();
       renderOrders();
       return;
     }
@@ -245,6 +291,16 @@ function connect() {
       if (card) card.replaceWith(createOrderCard(msg.order));
       updateHeader();
       updateSummary();
+    }
+
+    if (msg.type === 'tip') {
+      totalTips = msg.total;
+      updateTipsDisplay(true);
+      updateSummary();
+      if (msg.amount > 0) {
+        playTipSound();
+        showTipToast(`💰 ${msg.name} tipped ${msg.amount} HUF!`);
+      }
     }
   };
 

@@ -534,7 +534,7 @@ document.getElementById('btn-submit-feedback').addEventListener('click', () => {
   }
   clearOrder();
   saveSession();
-  showScreen('screen-identity');
+  goToMenu();
 });
 
 // ── Init ──────────────────────────────────────────────────────────────────────

@@ -49,6 +49,7 @@ const BURGERS = [
 // ── In-memory state ───────────────────────────────────────────────────────────
 let orders = [];
 let feedbacks = [];
+let totalTips = 0;
 let sseClients = [];
 let nextId = 1;
 let ordersOpen = true;
@@ -82,7 +83,7 @@ app.get('/api/orders/stream', (req, res) => {
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders();
 
-  res.write(`data: ${JSON.stringify({ type: 'init', orders, burgers: BURGERS, ordersOpen })}\n\n`);
+  res.write(`data: ${JSON.stringify({ type: 'init', orders, burgers: BURGERS, ordersOpen, totalTips })}\n\n`);
 
   sseClients.push(res);
   req.on('close', () => {
@@ -155,6 +156,10 @@ app.patch('/api/orders/:id/done', (req, res) => {
 app.post('/api/feedback', (req, res) => {
   const { orderId, name, rating, tip } = req.body;
   feedbacks.push({ orderId, name, rating, tip, createdAt: new Date().toISOString() });
+  if (tip > 0) {
+    totalTips += tip;
+    broadcast({ type: 'tip', amount: tip, total: totalTips, name });
+  }
   res.json({ ok: true });
 });
 
