@@ -11,6 +11,8 @@ const state = {
   allOrders: [],
   ingredientSelections: {}, // ingredient → 0 or 1
   mealChoice: 'burger',     // 'burger' | 'menu'
+  rating: null,             // 0–5 or null
+  tipAmount: 0,             // HUF
 };
 
 // ── Session persistence ───────────────────────────────────────────────────────
@@ -155,6 +157,22 @@ function buildAvatarPickerScreen() {
     });
     grid.appendChild(btn);
   });
+}
+
+function buildRatingButtons() {
+  const container = document.getElementById('rating-buttons');
+  for (let i = 0; i <= 5; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'rating-btn';
+    btn.textContent = i;
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.rating = i;
+    });
+    container.appendChild(btn);
+  }
 }
 
 function buildBurgerGrid(burgers) {
@@ -461,10 +479,64 @@ document.getElementById('btn-cancel-order').addEventListener('click', async () =
   }
 });
 
-document.getElementById('btn-order-again').addEventListener('click', () => {
+document.getElementById('btn-sound').addEventListener('click', () => {
+  const bgVideo = document.querySelector('.identity-bg-video');
+  if (!bgVideo) return;
+  bgVideo.muted = !bgVideo.muted;
+  document.getElementById('btn-sound').textContent = bgVideo.muted ? '🔇' : '🔊';
+  localStorage.setItem('burger_sound', bgVideo.muted ? '0' : '1');
+});
+
+document.getElementById('btn-confirm-receipt').addEventListener('click', () => {
+  // Reset feedback state for fresh entry
+  state.rating = null;
+  state.tipAmount = 0;
+  document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('selected'));
+  const zeroTip = document.querySelector('.tip-btn[data-amount="0"]');
+  if (zeroTip) zeroTip.classList.add('selected');
+  const customInput = document.getElementById('tip-custom-input');
+  customInput.style.display = 'none';
+  customInput.value = '';
+  document.getElementById('feedback-name').textContent = state.name;
+  showScreen('screen-feedback');
+});
+
+document.querySelectorAll('.tip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const customInput = document.getElementById('tip-custom-input');
+    if (btn.dataset.amount === 'other') {
+      customInput.style.display = 'block';
+      customInput.focus();
+    } else {
+      customInput.style.display = 'none';
+      state.tipAmount = parseInt(btn.dataset.amount) || 0;
+    }
+  });
+});
+
+document.getElementById('tip-custom-input').addEventListener('input', e => {
+  state.tipAmount = parseInt(e.target.value) || 0;
+});
+
+document.getElementById('btn-submit-feedback').addEventListener('click', () => {
+  if (state.rating !== null || state.tipAmount > 0) {
+    fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: state.orderId,
+        name: state.name,
+        rating: state.rating,
+        tip: state.tipAmount,
+      }),
+    }).catch(() => {});
+  }
   clearOrder();
   saveSession();
-  goToMenu();
+  showScreen('screen-identity');
 });
 
 // ── Init ──────────────────────────────────────────────────────────────────────
@@ -480,9 +552,14 @@ if (bgVideo) {
     // Seek back one frame so the final image stays visible instead of going black
     bgVideo.currentTime = bgVideo.duration - 0.001;
   });
+  if (localStorage.getItem('burger_sound') === '1') {
+    bgVideo.muted = false;
+    document.getElementById('btn-sound').textContent = '🔊';
+  }
 }
 
 buildAvatarPickerScreen();
+buildRatingButtons();
   connectSSE();
 
   const config = await fetch('/api/config').then(r => r.json());

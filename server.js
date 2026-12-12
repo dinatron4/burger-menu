@@ -48,6 +48,7 @@ const BURGERS = [
 
 // ── In-memory state ───────────────────────────────────────────────────────────
 let orders = [];
+let feedbacks = [];
 let sseClients = [];
 let nextId = 1;
 let ordersOpen = true;
@@ -148,6 +149,24 @@ app.patch('/api/orders/:id/done', (req, res) => {
   order.done = !order.done;
   broadcast({ type: 'update', order });
   res.json(order);
+});
+
+// Store feedback
+app.post('/api/feedback', (req, res) => {
+  const { orderId, name, rating, tip } = req.body;
+  feedbacks.push({ orderId, name, rating, tip, createdAt: new Date().toISOString() });
+  res.json({ ok: true });
+});
+
+// Feedback stats for admin
+app.get('/api/feedback/stats', (_req, res) => {
+  const count = feedbacks.length;
+  const rated = feedbacks.filter(f => f.rating !== null);
+  const avgRating = rated.length
+    ? (rated.reduce((a, f) => a + f.rating, 0) / rated.length).toFixed(1)
+    : null;
+  const totalTips = feedbacks.reduce((a, f) => a + (f.tip || 0), 0);
+  res.json({ count, avgRating, totalTips });
 });
 
 // ── Start ─────────────────────────────────────────────────────────────────────
